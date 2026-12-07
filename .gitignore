@@ -1,0 +1,9 @@
+media/
+__pycache__/
+*.npz
+report/*.aux
+report/*.log
+report/*.out
+video/media/
+video/*.npz
+video/music.wav

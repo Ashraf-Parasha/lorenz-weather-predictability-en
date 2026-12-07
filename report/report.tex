@@ -1,0 +1,434 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{report-ash}   % shared report style (black and white)
+
+\begin{document}
+\reporttitle{How Many Days Ahead Can the Weather Be Forecast?}
+             {The Lorenz system, the butterfly effect and the Lyapunov exponent}
+             {}
+
+\begin{keybox}
+\textbf{In brief.} Two simulations of the Lorenz system that differ by only one millionth at the
+start remain indistinguishable for a long time, and then have nothing in common.
+The error doubles every $0.77$ time units: this is the Lyapunov exponent
+$\lambda = 0.901$, within $0.5\%$ of the reference value $0.9056$.
+The predictability horizon is \textbf{15 Lorenz time units}. Transposed to the atmosphere, it
+corresponds to \textbf{about two weeks}. Above all, it grows only as the
+\emph{logarithm} of measurement accuracy: measuring ten times better gains only about five days.
+\end{keybox}
+
+%=============================================================
+\section{Research question}
+
+Tomorrow's forecast is rarely wrong; a three-day forecast is still good; beyond ten days or so, it
+is hardly better than seasonal averages. Yet the physical laws governing the air have long been
+known, and computers keep getting more powerful. Where does this limit come from, and can it be
+quantified?
+
+Naive intuition suggests that a small error in the initial state of the atmosphere should produce a
+small error in the forecast. In 1961, the meteorologist Edward Lorenz discovered by accident that
+this is false. To restart a simulation, he typed in a rounded intermediate result,
+$0.506$ instead of $0.506127$. Within a few months of simulated time, the new forecast bore no
+resemblance to the old one. A difference of one ten-thousandth had been enough. In 1963 Lorenz
+derived from it a minimal three-variable model, together with the image that would make him famous:
+does the flap of a butterfly's wings in Brazil set off a tornado in Texas?
+
+\begin{keybox}
+\textbf{Question.} If we knew the state of the atmosphere almost perfectly, how long would a
+forecast remain reliable? And what would we gain by measuring it even better?
+\end{keybox}
+
+To answer it, we replay Lorenz's experiment in a controlled way: two simulations that are identical
+to within one millionth, whose rate of separation we measure and then convert into a forecast
+horizon expressed in days.
+
+%=============================================================
+\section{Definitions}
+
+This section introduces, with no prerequisites, the six notions we need.
+
+\begin{defn}{Dynamical system.}
+A set of quantities that evolve over time according to a fixed rule. Here, three numbers
+$(x,y,z)$ describe the state of the system, and equations state how fast each one changes as a
+function of all three. Knowing the state at one instant is, in principle, enough to know the whole
+future: the system is \emph{deterministic}. The state is represented as a point in
+three-dimensional space; over time, this point traces a curve called a \emph{trajectory}.
+\end{defn}
+
+\begin{defn}{Strange attractor.}
+Whatever its starting point, the trajectory of the Lorenz system ends up winding onto the same
+shape, without ever passing through the same place twice (Figure~\ref{fig:attractor}). This shape
+attracts trajectories, hence the name \emph{attractor}. It is called \emph{strange} because its
+structure is fractal: infinitely layered, with a dimension of about $2.06$, between a surface and a
+volume. The point jumps from one wing of the butterfly to the other unpredictably, just as the
+weather alternates between regimes.
+\end{defn}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.72\linewidth,height=6.2cm,xlabel={$x$},ylabel={$z$},
+  xmin=-22,xmax=22,ymin=0,ymax=52,axis lines=left]
+\addplot[colorA!85,line width=0.3pt] table[x=x,y=z] {data/attractor.dat};
+\node[font=\footnotesize] at (axis cs:-12,46) {left wing};
+\node[font=\footnotesize] at (axis cs:12,46) {right wing};
+\end{axis}
+\end{tikzpicture}
+\caption{The Lorenz attractor in the $(x,z)$ plane: a single trajectory, followed for 25 time
+units, draws the famous ``butterfly''.}
+\label{fig:attractor}
+\end{figure}
+
+\begin{defn}{Sensitive dependence on initial conditions.}
+Two very close initial states give trajectories that drift apart faster and faster, until they
+become unrelated (Figure~\ref{fig:sketch}). The system remains deterministic, but the slightest
+uncertainty about the start eventually takes over everything. This is the definition of
+\emph{chaos}, and it is exactly what everyday language calls the \emph{butterfly effect}.
+\end{defn}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=1.05]
+  \coordinate (A) at (0,0); \coordinate (B) at (0,0.18);
+  \draw[seriesA] (A) .. controls (3,0.2) and (5,0.1) .. (7,-1.3);
+  \draw[seriesB] (B) .. controls (3,0.45) and (5,0.9) .. (7,2.0);
+  \fill[colorA] (A) circle (2.2pt); \fill[colorB] (B) circle (2.2pt);
+  \draw[<->] (-0.35,0) -- (-0.35,0.18) node[left,midway,font=\small]{$\delta_0$};
+  \draw[<->,guide] (3.5,0.17) -- (3.5,0.68) node[right,midway,font=\small]{$\delta_0\,e^{\lambda t}$};
+  \draw[<->] (7.35,-1.3) -- (7.35,2.0) node[right,midway,font=\small]{$\delta(t)$: nothing in common};
+  \node[font=\footnotesize,below,colorA] at (1.2,-0.05) {simulation 1 (solid line)};
+  \node[font=\footnotesize,above,colorB] at (1.2,0.32) {simulation 2 (dashed)};
+\end{tikzpicture}
+\caption{Sensitive dependence on initial conditions: a tiny initial separation $\delta_0$ grows
+exponentially, as $\delta_0\,e^{\lambda t}$, up to the size of the attractor.}
+\label{fig:sketch}
+\end{figure}
+
+\begin{defn}{Lyapunov exponent $\lambda$.}
+The rate at which a small separation grows: $\delta(t) \approx \delta_0\,e^{\lambda t}$. The larger
+$\lambda$, the faster the system forgets its initial state. A positive $\lambda$ is the signature of
+chaos; a negative $\lambda$ would mean, on the contrary, that errors die out.
+\end{defn}
+
+\begin{defn}{Doubling time $\tau_2$.}
+The time after which the error has doubled: $\tau_2 = \ln 2/\lambda$. This is the most intuitive
+way of expressing $\lambda$. After $n$ doubling times, the error is multiplied by $2^n$: ten
+doublings multiply it by about a thousand, twenty by about a million.
+\end{defn}
+
+\begin{defn}{Predictability horizon $T$.}
+The time after which the error reaches a threshold $\Delta$ beyond which the forecast is no longer
+useful, because the two simulations are ``no longer alike''. Beyond $T$, forecasting the state of
+the system does no better than picking a random state on the attractor.
+\end{defn}
+
+%=============================================================
+\section{Methods}
+
+\subsection{The model}
+The Lorenz system is an extremely simplified version of convection: a layer of air heated from
+below, in which warm air rises and cold air sinks in rolls. The variable $x$ measures the intensity
+of this convective motion, $y$ the temperature difference between rising and sinking currents, and
+$z$ the distortion of the vertical temperature profile. We keep Lorenz's classical parameters, for
+which the behaviour is chaotic.
+
+\subsection{The twin experiment}
+The approach follows four steps, summarised in Figure~\ref{fig:pipeline}.
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Choose realistic starting points.} We launch 200 trajectories and let them run for
+  50 time units, so that they have settled onto the attractor.
+  \item \textbf{Create the twins.} Each starting point is paired with a second, identical
+  simulation, except that $x$ is increased by one millionth.
+  \item \textbf{Measure the separation.} We track the distance $\delta(t)$ within each pair and
+  measure its growth rate, that is, $\lambda$. This is checked with a second, independent method,
+  that of Benettin, and against the published value.
+  \item \textbf{Derive the horizon}, first in model units, then in days using two known
+  characteristics of the real atmosphere.
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=0.55cm,
+  box/.style={block,
+  minimum height=1.25cm,text width=2.75cm},>=Stealth]
+  \node[box] (a) {200 starting points\\on the attractor};
+  \node[box,right=of a] (b) {twins\\shifted by $10^{-6}$};
+  \node[box,right=of b] (c) {slope of $\ln\delta(t)$\\$\Rightarrow\lambda$};
+  \node[box,right=of c,fill=colorB!18,draw=colorB!80!black,line width=0.9pt] (d) {horizon $T$\\then in days};
+  \draw[->,thick] (a) -- (b); \draw[->,thick] (b) -- (c); \draw[->,thick] (c) -- (d);
+  \node[below=0.25cm of c,font=\footnotesize,black!60] {validated by Benettin and the literature};
+\end{tikzpicture}
+\caption{The steps of the experiment.}
+\label{fig:pipeline}
+\end{figure}
+
+%=============================================================
+\section{Calculations}
+
+\subsection{The equations and their numerical solution}
+The Lorenz (1963) system reads, with $\sigma = 10$, $\rho = 28$ and $\beta = 8/3$:
+\begin{equation}
+\dot x = \sigma\,(y - x), \qquad
+\dot y = x\,(\rho - z) - y, \qquad
+\dot z = x\,y - \beta\,z .
+\label{eq:lorenz}
+\end{equation}
+Let $\mathbf{s} = (x,y,z)$ and $\dot{\mathbf{s}} = f(\mathbf{s})$. These equations have no
+closed-form solution; they are solved numerically with the fourth-order Runge--Kutta method, using a
+step $h = 0.005$:
+\[
+\begin{gathered}
+\mathbf{s}_{n+1} = \mathbf{s}_n + \tfrac{h}{6}\,(k_1 + 2k_2 + 2k_3 + k_4),\\
+k_1 = f(\mathbf{s}_n),\quad k_2 = f(\mathbf{s}_n + \tfrac h2 k_1),\quad k_3 = f(\mathbf{s}_n + \tfrac h2 k_2),\quad
+k_4 = f(\mathbf{s}_n + h k_3).
+\end{gathered}
+\]
+Incidentally, the divergence of the vector field is $\nabla\!\cdot f = -(\sigma + 1 + \beta) \approx -13.7$:
+phase-space volumes contract very quickly, which explains why trajectories collapse onto an object of
+zero thickness, the attractor.
+
+\subsection{Why the separation grows exponentially}
+Write the second trajectory as $\mathbf{s} + \boldsymbol{\delta}$, with $\boldsymbol\delta$ small.
+A first-order expansion gives
+\[
+\dot{\boldsymbol\delta} = J(\mathbf{s}(t))\,\boldsymbol\delta,
+\qquad
+J = \begin{pmatrix} -\sigma & \sigma & 0 \\ \rho - z & -1 & -x \\ y & x & -\beta \end{pmatrix}.
+\]
+The separation therefore obeys a \emph{linear} equation: at each instant, it is multiplied by a
+matrix that stretches it in certain directions. On average along the trajectory, this stretching
+occurs at a constant rate, and the norm of the separation grows exponentially. This mean rate is
+the Lyapunov exponent:
+\begin{equation}
+\lambda = \lim_{t\to\infty}\ \lim_{\delta_0\to 0}\ \frac{1}{t}\,\ln\frac{\delta(t)}{\delta_0}
+\qquad\Longleftrightarrow\qquad \delta(t) \approx \delta_0\,e^{\lambda t}.
+\label{eq:lyap}
+\end{equation}
+
+\subsection{Two measurements of $\lambda$}
+\textbf{From the slope.} On a logarithmic scale, the exponential becomes a straight line:
+$\ln\delta(t) \approx \ln\delta_0 + \lambda t$. We average $\ln\delta(t)$ over the 200 pairs and fit
+a straight line by least squares during the growth phase, between $10\,\delta_0$ and $10\%$ of
+saturation; its slope is $\lambda$.
+
+\textbf{With Benettin's method (validation).} On a single long trajectory, the separation is allowed
+to grow for $\tau = 1$ time unit, the growth factor $d_k/d_0$ is recorded, then the separation is
+reset to $d_0 = 10^{-8}$ without changing its direction, and the process is repeated:
+\[
+\lambda \approx \frac{1}{N\tau}\sum_{k=1}^{N} \ln\frac{d_k}{d_0}, \qquad N\tau = 500 .
+\]
+Renormalisation prevents the separation from saturating, which allows averaging over a very long
+time.
+
+\subsection{The horizon, and why it grows as a logarithm}
+The horizon is the instant at which $\delta_0\,e^{\lambda T} = \Delta$. Solving for $T$:
+\begin{equation}
+\boxed{\;T = \frac{1}{\lambda}\,\ln\frac{\Delta}{\delta_0} = \tau_2\,\log_2\frac{\Delta}{\delta_0}\;}
+\qquad\text{with}\qquad \tau_2 = \frac{\ln 2}{\lambda}.
+\label{eq:horizon}
+\end{equation}
+This formula is the heart of the matter. It states that the horizon is \emph{the number of doublings
+needed to go from the initial error to the threshold, multiplied by the duration of one doubling}.
+
+This number of doublings depends only on the \emph{ratio} $\Delta/\delta_0$, and only through its
+logarithm. Dividing the initial error by 10 adds only $\log_2 10 \approx 3.3$ doublings, i.e.\ a
+fixed gain of $\ln 10/\lambda \approx 2.6$ time units, whatever the accuracy already achieved. Going
+from one thousandth to one millionth, a thousand times better, adds only
+$3 \times 2.6 \approx 7.7$ units. Figure~\ref{fig:log} plots this law.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.78\linewidth,height=5.8cm,xmode=log,x dir=reverse,
+  xlabel={initial error $\delta_0$ (increasingly accurate $\rightarrow$)},
+  ylabel={horizon $T$ (Lorenz units)},xmin=1e-12,xmax=1e-1,ymin=0,ymax=34,
+  grid=major,legend pos=north west]
+\addplot[seriesA,domain=1e-12:1e-1,samples=60] {ln(1.8574/x)/0.9012};
+\addlegendentry{$T = \ln(\Delta/\delta_0)/\lambda$}
+\addplot[only marks,mark=square*,mark size=2.6pt,colorB] coordinates {(1e-6,14.97)};
+\addlegendentry{measured horizon, $\delta_0 = 10^{-6}$}
+\draw[colorD,thick,-{Stealth}] (axis cs:1e-3,{ln(1.8574/1e-3)/0.9012}) -- (axis cs:1e-4,{ln(1.8574/1e-3)/0.9012})
+  -- (axis cs:1e-4,{ln(1.8574/1e-4)/0.9012});
+\node[font=\footnotesize,below,align=center,colorD] at (axis cs:3e-4,{ln(1.8574/1e-3)/0.9012-0.3}) {$\times 10$ in accuracy\\$=+2.6$ units};
+\end{axis}
+\end{tikzpicture}
+\caption{The predictability horizon as a function of initial accuracy. With a logarithmic horizontal
+axis, the law is a straight line: each tenfold gain in accuracy adds only the same small step of
+$2.6$ units.}
+\label{fig:log}
+\end{figure}
+
+\subsection{Conversion into days}
+Model time has no physical unit, but formula~\eqref{eq:horizon} carries over directly to the
+atmosphere, provided its two real ingredients are read off there: the error-doubling time in the
+atmosphere, $\tau_2^{\text{atm}}$, and the size of the initial error of weather analyses relative to
+the threshold, $\varepsilon_0/\Delta$:
+\begin{equation}
+T_{\text{days}} = \tau_2^{\text{atm}} \times \log_2\!\left(\frac{\Delta}{\varepsilon_0}\right).
+\label{eq:days}
+\end{equation}
+
+%=============================================================
+\section{Results}
+
+\subsection{The Lyapunov exponent}
+Both methods give the same value, very close to the published reference:
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Quantity & Value \\
+\midrule
+$\lambda$ from the slope (200 pairs) & $\mathbf{0.901}$ \\
+$\lambda$ from Benettin's method & $0.902$ \\
+Reference $\lambda$ (Sprott, 2003) & $0.9056$ \\
+Doubling time $\tau_2 = \ln 2/\lambda$ & $0.77$ units \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The deviation from the reference is $0.5\%$. Figure~\ref{fig:divergence} shows where the measurement
+comes from: on a logarithmic scale, the mean separation rises in a straight line over almost six
+orders of magnitude, then levels off when it reaches the size of the attractor.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\linewidth,height=6.4cm,ymode=log,xmin=0,xmax=30,ymin=3e-7,ymax=200,
+  xlabel={time (Lorenz units)},ylabel={separation of the twins $\delta(t)$},
+  grid=major,legend pos=south east]
+\addplot[seriesA,line width=1.6pt] table[x=t,y=d] {data/divergence.dat};
+\addlegendentry{mean separation (geometric mean, 200 pairs)}
+\addplot[seriesB,domain=2.5:16.8] {1e-6*exp(0.9012*x)*0.86};
+\addlegendentry{line of slope $\lambda = 0.901$}
+\addplot[colorE,line width=1.1pt,densely dotted,domain=0:30] {1.857};
+\addlegendentry{threshold $\Delta$ ($10\%$ of saturation)}
+\draw[seriesD] (axis cs:14.97,3e-7) -- (axis cs:14.97,200);
+\node[font=\footnotesize,right,colorD] at (axis cs:15.1,1e-5) {horizon $\approx 15$};
+\node[font=\footnotesize] at (axis cs:24,60) {saturation};
+\end{axis}
+\end{tikzpicture}
+\caption{Divergence of the twins. The straight-line phase is the signature of chaos: the error is
+multiplied by $e$ every $1/\lambda \approx 1.1$ units. Its slope gives $\lambda$.}
+\label{fig:divergence}
+\end{figure}
+
+\subsection{The predictability horizon}
+With an initial separation of one millionth and a threshold $\Delta = 1.86$ ($10\%$ of the typical
+distance between two randomly chosen states, $\approx 18.6$), it takes $\log_2(\Delta/\delta_0) \approx 20.8$
+doublings to reach the threshold.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Measured horizon, median of the 200 pairs & $\mathbf{15.0}$ units \\
+Spread (80\% of pairs between) & $13.0$ to $17.3$ \\
+Theoretical horizon $\ln(\Delta/\delta_0)/\lambda$ & $16.0$ units \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Figure~\ref{fig:xt} shows what this means in concrete terms for one pair: the two simulations are
+indistinguishable for more than eleven time units, then diverge abruptly. The measured horizon is
+slightly shorter than the formula, because each pair crosses the threshold at its first fluctuation
+above it, hence slightly ahead of the mean trend.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\linewidth,height=5cm,xmin=0,xmax=25,ymin=-21,ymax=21,
+  xlabel={time (Lorenz units)},ylabel={$x(t)$},axis lines=left,
+  legend style={at={(0.5,-0.38)},anchor=north},legend columns=2]
+\addplot[seriesA,line width=1.2pt] table[x=t,y=xa] {data/xt.dat};
+\addlegendentry{reference simulation}
+\addplot[seriesB,line width=1pt] table[x=t,y=xb] {data/xt.dat};
+\addlegendentry{start shifted by $10^{-6}$}
+\draw[seriesD] (axis cs:11.535,-21) -- (axis cs:11.535,21);
+\node[font=\footnotesize,right,fill=white,inner sep=1pt,text=colorD] at (axis cs:11.6,18) {no longer alike};
+\end{axis}
+\end{tikzpicture}
+\caption{One pair of twins: the $x$ component (the direction of rotation of the convection) is
+identical for a long time, then the two simulations each move onto a different wing.}
+\label{fig:xt}
+\end{figure}
+
+\subsection{Transposition to the atmosphere}
+In the atmosphere, large-scale errors double in $\tau_2^{\text{atm}} \approx 1.5$ to $2$ days, and
+the error of current analyses is roughly $1/100$ to $1/1000$ of the saturation level, i.e.\
+$\log_2 100 \approx 6.6$ to $\log_2 1000 \approx 10$ doublings. Formula~\eqref{eq:days} gives:
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+$\tau_2^{\text{atm}}$ & $\varepsilon_0/\Delta = 1/100$ & $\varepsilon_0/\Delta = 1/1000$ \\
+\midrule
+$1.5$ days & 10 days & 15 days \\
+$2$ days & 13 days & 20 days \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+that is, a horizon of \textbf{10 to 20 days, about two weeks}, in line with the estimates of Lorenz
+(1969) and Zhang et al.\ (2019). Figure~\ref{fig:squares} illustrates the consequence of the
+logarithmic law.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[sq/.style={minimum size=0.78cm,draw,line width=0.8pt}]
+  \foreach \i in {0,...,9} \node[sq,draw=colorA,fill=colorA!22] at (\i*0.86,0) {};
+  \foreach \i in {10,11,12} \node[sq,draw=colorB,fill=colorB!22,postaction={pattern=north east lines,pattern color=colorB}] at (\i*0.86,0) {};
+  \node[draw=colorB,fill=colorB!22,postaction={pattern=north east lines,pattern color=colorB},line width=0.8pt,minimum width=0.23cm,minimum height=0.78cm,inner sep=0pt,anchor=west] at (10.79,0) {};
+  \draw[decorate,decoration={brace,mirror,amplitude=6pt},thick,colorA] (-0.39,-0.55) -- (8.13,-0.55)
+     node[midway,below=7pt,font=\small,align=center] {today: $\approx 10$ doublings\\$\approx 15$ days};
+  \draw[decorate,decoration={brace,mirror,amplitude=6pt},thick,colorB] (8.21,-0.55) -- (11.05,-0.55)
+     node[midway,below=7pt,font=\small,align=center] {10$\times$ better measurements:\\$+3.3$ doublings $\approx +5$ days};
+  \node[font=\footnotesize,black!60,above] at (0,0.42) {1 square $\approx$ 1.5 days};
+\end{tikzpicture}
+\caption{Each square is one doubling of the error. Improving measurements tenfold adds only three
+and a third squares.}
+\label{fig:squares}
+\end{figure}
+
+%=============================================================
+\section{Conclusion and limitations}
+
+\subsection{Conclusion}
+The Lorenz system is perfectly deterministic, and yet it is unpredictable in the long run. A
+separation of one millionth, invisible at the start, doubles every $0.77$ time units
+($\lambda = 0.901$, within $0.5\%$ of the reference) and makes the two simulations unrelated after
+15 units. Transposed to the atmosphere, this mechanism sets the horizon of weather forecasting at
+about two weeks.
+
+The most striking result is the form of the law: $T = \ln(\Delta/\delta_0)/\lambda$. Since the
+horizon depends only on the logarithm of the accuracy, each extra day of forecast requires a
+multiplicative improvement of the observations. Measuring the atmosphere ten times better, which
+would be a considerable effort, would yield only about five days. The limit therefore comes neither
+from computers nor from models: it is built into the very dynamics of the air.
+
+\subsection{Limitations}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{The conversion into days relies on two assumptions about the atmosphere}: the
+  error-doubling time ($1.5$ to $2$ days) and the relative size of the initial analysis error
+  ($1/100$ to $1/1000$). They come from the meteorological literature, not from the Lorenz model,
+  which provides only the form of the law.
+  \item \textbf{Three variables versus millions.} The real atmosphere has an infinite range of
+  scales. Small ones, such as thunderstorms, have much shorter doubling times than large ones and
+  contaminate them through an upscale cascade, which shortens the horizon further. Lorenz 63 does
+  not capture this effect, which Lorenz himself studied in 1969.
+  \item \textbf{The threshold is a choice.} Defining ``no longer alike'' as $10\%$ of saturation is
+  a convention. Thanks to the logarithmic law, multiplying or dividing it by 10 shifts the horizon
+  by only $\ln 10/\lambda \approx 2.6$ units.
+  \item \textbf{Predictability depends on the situation.} The horizon ranges from 13 to 17 units
+  depending on the starting point: some regions of the attractor stretch errors faster than others,
+  just as some weather situations are more predictable than others.
+\end{itemize}
+
+\vspace{0.6em}
+{\footnotesize\textbf{References.}
+E.\,N. Lorenz (1963), \emph{Deterministic Nonperiodic Flow}, J. Atmos. Sci. 20 ·
+E.\,N. Lorenz (1969), \emph{The predictability of a flow which possesses many scales of motion}, Tellus 21 ·
+G. Benettin et al. (1980), \emph{Lyapunov characteristic exponents for smooth dynamical systems}, Meccanica 15 ·
+J.\,C. Sprott (2003), \emph{Chaos and Time-Series Analysis}, Oxford University Press ·
+F. Zhang et al. (2019), \emph{What is the predictability limit of midlatitude weather?}, J. Atmos. Sci. 76.\par
+Code (Python, NumPy, Matplotlib), Manim animations and figure data:\\ repository \texttt{lorenz-weather-predictability-en}.}
+
+\end{document}
