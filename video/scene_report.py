@@ -5,8 +5,8 @@ background music, midnight-blue background. Two languages: same animation, trans
 
 Prerequisites (from this folder): python prepare.py ; python music.py <duration>
 Rendering:
-    manim -r 1920,1080 --fps 30 -o lorenz_video scene_report.py VideoRapport                # English (default)
-    VIDEO_LANG=fr manim -r 1920,1080 --fps 30 -o lorenz_video_fr scene_report.py VideoRapport  # French
+    manim -r 1920,1080 --fps 30 -o lorenz_video scene_report.py ReportVideo                # English (default)
+    VIDEO_LANG=fr manim -r 1920,1080 --fps 30 -o lorenz_video_fr scene_report.py ReportVideo  # French
 """
 import os
 import json
@@ -56,7 +56,7 @@ def curve(points, color, width, tracker, step=2):
     return m
 
 
-class VideoRapport(ThreeDScene):
+class ReportVideo(ThreeDScene):
     # ------------------------------------------------------------ helpers
     def fix(self, *mobs):
         self.add_fixed_in_frame_mobjects(*mobs)

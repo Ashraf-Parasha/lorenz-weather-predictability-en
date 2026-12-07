@@ -77,8 +77,8 @@ Video (optional, Manim; the explainer video needs LaTeX for its formulas):
 
 ```bash
 cd video && python prepare.py && python music.py 335.2
-manim -r 1920,1080 --fps 30 -o lorenz_video scene_report.py VideoRapport                  # English
-VIDEO_LANG=fr manim -r 1920,1080 --fps 30 -o lorenz_video_fr scene_report.py VideoRapport  # French
+manim -r 1920,1080 --fps 30 -o lorenz_video scene_report.py ReportVideo                  # English
+VIDEO_LANG=fr manim -r 1920,1080 --fps 30 -o lorenz_video_fr scene_report.py ReportVideo  # French
 ```
 
 The background music is synthesised by `video/music.py`, with no external samples.
